@@ -9,9 +9,24 @@ contextBridge.exposeInMainWorld('api', {
   },
   panel: {
     toggle: ()  => ipcRenderer.send('panel:toggle'),
+    open:   ()  => ipcRenderer.send('panel:open'),
     close:  ()  => ipcRenderer.send('panel:close'),
   },
+  bubble: {
+    toggle: () => ipcRenderer.send('bubble:toggle'),
+    close:  () => ipcRenderer.send('bubble:close'),
+    onOpen: (cb) => {
+      ipcRenderer.on('bubble:open', () => cb());
+    },
+  },
   window: {
-    move: (delta) => ipcRenderer.send('window:move', delta),
+    move:        (delta) => ipcRenderer.send('window:move', delta),
+    setPosition: (pos)   => ipcRenderer.send('window:setPosition', pos),
+    getScreenInfo: ()    => ipcRenderer.invoke('screen:getInfo'),
+  },
+  prefs: {
+    get:    ()       => ipcRenderer.invoke('prefs:get'),
+    set:    (upd)    => ipcRenderer.send('prefs:set', upd),
+    onUpdate: (cb)   => { ipcRenderer.on('prefs:update', (_, p) => cb(p)); },
   },
 });

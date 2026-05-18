@@ -89,7 +89,7 @@ function drawSparks(ctx, scale) {
 
 const SCALE = 4; // 16px * 4 = 64px wide, 20px * 4 = 80px tall
 
-export default function MageSprite({ onSpriteClick, state }) {
+export default function MageSprite({ onSpriteClick, state, prefs }) {
   const canvasRef = useRef(null);
   const animRef   = useRef(null);
   const tickRef   = useRef(0);
@@ -135,14 +135,23 @@ export default function MageSprite({ onSpriteClick, state }) {
     onSpriteClick();
   }
 
+  // Désactiver les animations CSS selon les prefs
+  const floatBob  = prefs?.floatBob  !== false;
+  const sleepAnim = prefs?.sleepAnim !== false;
+
+  let animClass = '';
+  if (state === 'idle'  && floatBob)  animClass = 'idle';
+  if (state === 'sleep' && sleepAnim) animClass = 'sleep';
+  if (state === 'spark')              animClass = 'spark';
+
   return (
     <div className="sprite-wrap" style={{ position: 'relative', display: 'inline-block' }}>
-      {state === 'sleep' && <span className="zzz">z z z</span>}
+      {state === 'sleep' && sleepAnim && <span className="zzz">z z z</span>}
       <canvas
         ref={canvasRef}
         width={16 * SCALE}
         height={20 * SCALE}
-        className={`mage-sprite ${state}`}
+        className={`mage-sprite ${animClass}`}
         onClick={handleClick}
         style={{ display: 'block', cursor: 'pointer' }}
       />

@@ -193,3 +193,30 @@ body {
   background: rgba(220,38,38,0.1);
   border-radius: 4px;
 }
+
+/* ===== Bulle de dialogue ===== */
+@keyframes bubbleIn {
+  from { transform: scale(0.7) translateY(12px); opacity: 0; }
+  to   { transform: scale(1)   translateY(0);    opacity: 1; }
+}
+
+.bubble-text {
+  font-family: 'Courier New', monospace;
+  font-size: 9px;
+  color: #1a0a3c;
+  line-height: 1.7;
+  letter-spacing: 0.03em;
+  word-break: break-word;
+}
+
+.bubble-cursor {
+  display: inline-block;
+  animation: blink 0.7s step-end infinite;
+  color: #3b1f8c;
+  margin-left: 1px;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}

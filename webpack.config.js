@@ -52,4 +52,16 @@ module.exports = [
       }),
     ],
   },
+  // ── Fenêtre bulle de dialogue ──
+  {
+    ...common,
+    entry: { bubble: './src/renderer/bubble-entry.js' },
+    plugins: [
+      new HtmlWebpackPlugin({
+        template: './src/renderer/bubble.html',
+        filename: 'bubble.html',
+        chunks:   ['bubble'],
+      }),
+    ],
+  },
 ];
