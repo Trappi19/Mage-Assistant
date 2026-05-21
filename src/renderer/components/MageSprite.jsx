@@ -131,7 +131,7 @@ export default function MageSprite({ onSpriteClick, state, prefs }) {
   function handleClick() {
     setShowSpark(true);
     if (sparkTimerRef.current) clearTimeout(sparkTimerRef.current);
-    sparkTimerRef.current = setTimeout(() => setShowSpark(false), 600);
+    sparkTimerRef.current = setTimeout(() => setShowSpark(false), 450);
     onSpriteClick();
   }
 
@@ -143,6 +143,7 @@ export default function MageSprite({ onSpriteClick, state, prefs }) {
   if (state === 'idle'  && floatBob)  animClass = 'idle';
   if (state === 'sleep' && sleepAnim) animClass = 'sleep';
   if (state === 'spark')              animClass = 'spark';
+  if (state === 'close')              animClass = 'close';
 
   return (
     <div className="sprite-wrap" style={{ position: 'relative', display: 'inline-block' }}>

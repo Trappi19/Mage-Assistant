@@ -16,7 +16,12 @@ contextBridge.exposeInMainWorld('api', {
     toggle: () => ipcRenderer.send('bubble:toggle'),
     close:  () => ipcRenderer.send('bubble:close'),
     onOpen: (cb) => {
-      ipcRenderer.on('bubble:open', () => cb());
+      ipcRenderer.removeAllListeners('bubble:open');
+      ipcRenderer.on('bubble:open', (_, payload) => cb(payload));
+    },
+    onStateChange: (cb) => {
+      ipcRenderer.removeAllListeners('bubble:stateChange');
+      ipcRenderer.on('bubble:stateChange', (_, isOpen) => cb(isOpen));
     },
   },
   window: {
@@ -27,6 +32,6 @@ contextBridge.exposeInMainWorld('api', {
   prefs: {
     get:    ()       => ipcRenderer.invoke('prefs:get'),
     set:    (upd)    => ipcRenderer.send('prefs:set', upd),
-    onUpdate: (cb)   => { ipcRenderer.on('prefs:update', (_, p) => cb(p)); },
+    onUpdate: (cb)   => { ipcRenderer.removeAllListeners('prefs:update'); ipcRenderer.on('prefs:update', (_, p) => cb(p)); },
   },
 });

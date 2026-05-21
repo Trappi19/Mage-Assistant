@@ -9,6 +9,8 @@ const SEND_INTERVAL = 64;    // ms entre envois IPC position
 export default function SpriteApp() {
   const [spriteState, setSpriteState] = useState('idle');
   const [prefs, setPrefs]             = useState(null);
+  const [bubbleOpen, setBubbleOpen]   = useState(false);
+  const bubbleOpenRef                 = useRef(false);
 
   // Refs drift
   const screenInfo    = useRef(null);
@@ -42,6 +44,17 @@ export default function SpriteApp() {
     window.api.prefs.onUpdate((p) => {
       setPrefs(p);
     });
+
+    // Écoute la réponse du main sur l'état de la bulle
+    window.api.bubble.onStateChange((isOpen) => {
+      bubbleOpenRef.current = isOpen;
+      setBubbleOpen(isOpen);
+      if (isOpen) {
+        stopDrift();
+      } else {
+        if (prefsRef.current?.autoDrift && !dragging.current) startDrift();
+      }
+    });
   }, []);
 
   // ── Inactivité ────────────────────────────────────────────────────────────
@@ -55,12 +68,11 @@ export default function SpriteApp() {
 
   useEffect(() => {
     resetIdle();
-    window.addEventListener('mousemove', resetIdle);
-    window.addEventListener('keydown',   resetIdle);
+    // Pas de mousemove : ne pas réveiller au survol
+    window.addEventListener('keydown', resetIdle);
     return () => {
       clearTimeout(idleTimer.current);
-      window.removeEventListener('mousemove', resetIdle);
-      window.removeEventListener('keydown',   resetIdle);
+      window.removeEventListener('keydown', resetIdle);
     };
   }, [resetIdle]);
 
@@ -169,8 +181,15 @@ export default function SpriteApp() {
   function handleSpriteClick() {
     resetIdle();
     if (prefs?.sparks) {
-      setSpriteState('spark');
-      setTimeout(() => setSpriteState('idle'), 600);
+      if (bubbleOpenRef.current) {
+        // Fermeture → animation close
+        setSpriteState('close');
+        setTimeout(() => setSpriteState('idle'), 400);
+      } else {
+        // Ouverture → animation spark
+        setSpriteState('spark');
+        setTimeout(() => setSpriteState('idle'), 450);
+      }
     }
     window.api.bubble.toggle();
   }

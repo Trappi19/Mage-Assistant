@@ -132,8 +132,8 @@ function createPanelWindow() {
 // ── Fenêtre bulle de dialogue ───────────────────────────────────────────────
 function createBubbleWindow() {
   bubbleWindow = new BrowserWindow({
-    width:       260,
-    height:      180,
+    width:       320,
+    height:      240,
     transparent: true,
     frame:       false,
     alwaysOnTop: true,
@@ -231,25 +231,55 @@ function toggleWindow(win) {
 
 // ── IPC ─────────────────────────────────────────────────────────────────────
 
-// Ouvre/ferme la bulle de dialogue (remplace panel:toggle direct)
+// Ouvre/ferme la bulle de dialogue
 ipcMain.on('bubble:toggle', () => {
   if (!bubbleWindow) return;
   if (bubbleWindow.isVisible()) {
     bubbleWindow.hide();
+    spriteWindow?.webContents.send('bubble:stateChange', false);
   } else {
-    // Positionner la bulle au-dessus du sprite
     const [sx, sy] = spriteWindow.getPosition();
     const bw = bubbleWindow.getBounds();
-    const { width: sw } = screen.getPrimaryDisplay().workAreaSize;
-    const bx = Math.max(0, Math.min(sx - bw.width / 2 + 48, sw - bw.width));
-    const by = Math.max(0, sy - bw.height - 8);
+    const { width: sw, height: sh } = screen.getPrimaryDisplay().workAreaSize;
+
+    // Position verticale : sprite dans moitié basse → bulle au-dessus, sinon en dessous
+    const spriteHalfH = 56; // ~moitié du sprite
+    let by, position;
+    if (sy + spriteHalfH > sh / 2) {
+      // sprite dans moitié basse → bulle AU-DESSUS
+      by = Math.max(0, sy - bw.height - 8);
+      position = 'above';
+    } else {
+      // sprite dans moitié haute → bulle EN DESSOUS
+      by = sy + 112 + 8;
+      position = 'below';
+    }
+
+    // Alignement horizontal
+    const spriteCenter = sx + 48;
+    let bx, align;
+    if (spriteCenter < bw.width / 2 + 10) {
+      bx = Math.max(0, sx);
+      align = 'right'; // queue à gauche, bulle à droite du sprite
+    } else if (spriteCenter > sw - bw.width / 2 - 10) {
+      bx = Math.max(0, sw - bw.width);
+      align = 'left';  // queue à droite, bulle à gauche du sprite
+    } else {
+      bx = Math.max(0, Math.min(sx - bw.width / 2 + 48, sw - bw.width));
+      align = 'center';
+    }
+
     bubbleWindow.setPosition(Math.round(bx), Math.round(by));
     bubbleWindow.show();
-    bubbleWindow.webContents.send('bubble:open');
+    bubbleWindow.webContents.send('bubble:open', { position, align });
+    spriteWindow?.webContents.send('bubble:stateChange', true);
   }
 });
 
-ipcMain.on('bubble:close', () => bubbleWindow?.hide());
+ipcMain.on('bubble:close', () => {
+  bubbleWindow?.hide();
+  spriteWindow?.webContents.send('bubble:stateChange', false);
+});
 
 // Bulle demande d'ouvrir le panel notes
 ipcMain.on('panel:open', () => {

@@ -121,7 +121,11 @@ export default function NotesPanel({ onClose }) {
         ))}
       </div>
 
-      <button className="btn btn-secondary" onClick={onClose} style={{ marginTop: 4 }}>
+      <button
+        className="btn btn-secondary"
+        onClick={onClose}
+        style={{ marginTop: 4, fontSize: 10, padding: '3px 8px', width: 'auto', alignSelf: 'flex-end' }}
+      >
         ✕ Fermer
       </button>
     </div>
